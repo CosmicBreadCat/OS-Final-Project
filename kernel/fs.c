@@ -373,6 +373,7 @@ void ireclaim(int dev) {
 // Return the disk block address of the nth block in inode ip.
 // If there is no such block, bmap allocates one.
 // returns 0 if out of disk space.
+
 static uint bmap(struct inode *ip, uint bn) {
   uint addr, *a;
   struct buf *bp;
@@ -409,32 +410,32 @@ static uint bmap(struct inode *ip, uint bn) {
     return addr;
   }
   bn -= NINDIRECT;
-  
-  if(bn < NDINDIRECT){
+
+  if (bn < NDINDIRECT) {
     // Load indirect block, allocating if necessary.
-    if((addr = ip->addrs[NDIRECT + 1]) == 0){
+    if ((addr = ip->addrs[NDIRECT + 1]) == 0) {
       addr = balloc(ip->dev);
-      if(addr == 0)
+      if (addr == 0)
         return 0;
       ip->addrs[NDIRECT + 1] = addr;
     }
     bp = bread(ip->dev, addr);
-    a = (uint*)bp->data;
-    if((addr = a[bn / NINDIRECT]) == 0){
+    a = (uint *)bp->data;
+    if ((addr = a[bn / NINDIRECT]) == 0) {
       addr = balloc(ip->dev);
-      if(addr){
+      if (addr) {
         a[bn / NINDIRECT] = addr;
         log_write(bp);
       }
     }
     brelse(bp);
-    if(addr == 0)
+    if (addr == 0)
       return 0;
     bp = bread(ip->dev, addr);
-    a = (uint*)bp->data;
-    if((addr = a[bn % NINDIRECT]) == 0){
+    a = (uint *)bp->data;
+    if ((addr = a[bn % NINDIRECT]) == 0) {
       addr = balloc(ip->dev);
-      if(addr){
+      if (addr) {
         a[bn % NINDIRECT] = addr;
         log_write(bp);
       }
@@ -445,7 +446,6 @@ static uint bmap(struct inode *ip, uint bn) {
 
   panic("bmap: out of range");
 }
-
 // Truncate inode (discard contents).
 // Caller must hold ip->lock.
 void itrunc(struct inode *ip) {
